@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>阿屿 · 岛上记录</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+/* ===== 基础变量 ===== */
+:root{
+  --bg:#0b0c0f;
+  --panel:rgba(255,255,255,.042);
+  --panel-2:rgba(255,255,255,.026);
+  --line:rgba(255,255,255,.078);
+  --line-soft:rgba(255,255,255,.045);
+  --txt:#e9ebef;
+  --txt-2:#9aa1ad;
+  --txt-3:#6b7280;
+  --accent:#a9c0dd;
+  --serif:"Noto Serif SC","Songti SC","SimSun",Georgia,serif;
+  --sans:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  font-size:15px;line-height:1.6;color:var(--txt);
+  min-height:100vh;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1100px 680px at 82% -12%, rgba(126,156,196,.11), transparent 68%),
+    radial-gradient(820px 560px at -6% 108%, rgba(120,142,180,.065), transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.032;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(169,192,221,.26);color:#fff}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.09);border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.16)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ===== 布局 ===== */
+.shell{display:flex;min-height:100vh;position:relative;z-index:2}
+
+/* ===== 侧边栏 ===== */
+.sidebar{
+  flex:0 0 272px;width:272px;
+  position:sticky;top:0;height:100vh;
+  padding:30px 18px 22px;
+  display:flex;flex-direction:column;gap:15px;
+  border-right:1px solid var(--line-soft);
+  background:linear-gradient(180deg, rgba(16,18,22,.72), rgba(11,12,15,.55));
+  backdrop-filter:blur(20px) saturate(120%);
+  -webkit-backdrop-filter:blur(20px) saturate(120%);
+  overflow-y:auto;
+  scrollbar-width:none;
+}
+.sidebar::-webkit-scrollbar{display:none}
+
+/* 个人信息 */
+.profile{padding:0 8px 2px;display:flex;flex-direction:column;gap:9px}
+.avatar{
+  position:relative;width:66px;height:66px;border-radius:50%;padding:2px;
+  background:linear-gradient(150deg, rgba(169,192,221,.6), rgba(255,255,255,.06) 55%, rgba(169,192,221,.12));
+  box-shadow:0 10px 28px -14px rgba(0,0,0,.95);
+  transition:transform .5s var(--ease), box-shadow .5s var(--ease);
+}
+.profile:hover .avatar{transform:translateY(-2px);box-shadow:0 16px 34px -16px rgba(0,0,0,.95)}
+.avatar img{
+  width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;
+  filter:saturate(.95) brightness(1.08) contrast(1.02);
+}
+.avatar .dot{
+  position:absolute;right:1px;bottom:2px;width:11px;height:11px;border-radius:50%;
+  background:#8fae8a;border:2px solid #0d0f12;
+  box-shadow:0 0 0 3px rgba(143,174,138,.12);
+  animation:pulse 3.2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+.profile h1{
+  font-family:var(--serif);font-size:21px;font-weight:600;
+  letter-spacing:.1em;color:#f2f4f7;margin-top:2px;
+}
+.profile .handle{
+  font-size:10.5px;letter-spacing:.16em;text-transform:lowercase;
+  color:var(--txt-3);margin-top:-4px;
+}
+.profile .bio{
+  font-size:12px;font-weight:300;line-height:1.8;color:var(--txt-2);
+  letter-spacing:.02em;
+}
+.ptags{display:flex;gap:6px;flex-wrap:wrap;margin-top:1px}
+.ptag{
+  font-size:10px;letter-spacing:.08em;
+  padding:3px 8px;border-radius:999px;
+  color:var(--txt-2);
+  background:rgba(255,255,255,.042);
+  border:1px solid var(--line-soft);
+}
+
+/* 时间窗口 */
+.clock{
+  position:relative;overflow:hidden;
+  border-radius:14px;
+  border:1px solid var(--line-soft);
+  background:linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+  padding:12px 14px 11px;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.clock::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg, transparent, rgba(169,192,221,.55), transparent);
+  opacity:.7;
+}
+.clock::after{
+  content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;
+  border-radius:50%;background:radial-gradient(circle, rgba(169,192,221,.13), transparent 70%);
+  pointer-events:none;
+}
+.clock .row1{display:flex;align-items:baseline;gap:1px;position:relative;z-index:1}
+.hm{
+  font-family:var(--serif);font-size:26px;line-height:1.25;font-weight:500;
+  letter-spacing:.02em;color:#f4f6f9;font-variant-numeric:tabular-nums;
+  white-space:nowrap;padding-bottom:1px;
+}
+.ss{
+  font-size:12.5px;color:#bcc3cf;font-variant-numeric:tabular-nums;
+  letter-spacing:.06em;opacity:1;white-space:nowrap;margin-left:5px;
+}
+.ss::before{content:":";margin-right:1px;opacity:.72}
+.cdate{
+  display:block;margin-top:7px;font-size:11px;letter-spacing:.08em;
+  color:var(--txt-3);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.greet{
+  display:block;margin-top:4px;font-size:11px;letter-spacing:.06em;
+  color:var(--accent);opacity:.82;line-height:1.6;
+}
+
+/* 导航 */
+#nav{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.nav-item{
+  position:relative;display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:11px;
+  color:var(--txt-2);font-size:13.5px;letter-spacing:.04em;
+  transition:background .38s var(--ease), color .38s var(--ease);
+}
+.nav-item .ico{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;flex:0 0 18px;opacity:.82;
+  transition:opacity .38s var(--ease), transform .45s var(--ease);
+}
+.nav-item .ico svg{width:18px;height:18px;display:block}
+.nav-item .txt{white-space:nowrap}
+.nav-item .cnt{
+  margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;
+  color:var(--txt-3);transition:color .38s var(--ease);
+}
+.nav-item:hover{background:rgba(255,255,255,.036);color:var(--txt)}
+.nav-item:hover .ico{transform:translateY(-1px);opacity:1}
+.nav-item.active{
+  color:#fff;
+  background:linear-gradient(90deg, rgba(169,192,221,.15), rgba(169,192,221,.028));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.nav-item.active .ico{color:var(--accent);opacity:1}
+.nav-item.active .cnt{color:var(--accent);opacity:.85}
+.nav-item.active::before{
+  content:"";position:absolute;left:0;top:50%;
+  width:2px;height:15px;transform:translateY(-50%);
+  border-radius:2px;background:var(--accent);
+  box-shadow:0 0 12px rgba(169,192,221,.55);
+}
+.nav-item .soon-dot{
+  margin-left:auto;width:5px;height:5px;border-radius:50%;
+  background:rgba(169,192,221,.55);
+  box-shadow:0 0 0 3px rgba(169,192,221,.09);
+}
+
+/* 正在听 */
+.now{
+  display:flex;align-items:center;gap:8px;min-width:0;
+  margin:2px 10px 0;padding:10px 0 0;
+  border-top:1px solid var(--line-soft);
+  font-size:11px;letter-spacing:.05em;color:var(--txt-3);
+}
+.now .bars{display:inline-flex;align-items:flex-end;gap:2px;height:10px;flex:0 0 auto}
+.now .bars i{
+  width:2px;border-radius:1px;background:var(--accent);opacity:.7;
+  transform-origin:bottom;animation:eq 1.2s ease-in-out infinite;
+}
+.now .bars i:nth-child(1){height:4px;animation-delay:0s}
+.now .bars i:nth-child(2){height:9px;animation-delay:.18s}
+.now .bars i:nth-child(3){height:6px;animation-delay:.36s}
+@keyframes eq{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(1)}}
+.now .txt{
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt-2);
+}
+
+/* 社交 */
+.social{
+  margin-top:auto;display:flex;align-items:center;gap:6px;
+  padding:12px 8px 0;
+}
+.social a{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border-radius:9px;
+  color:var(--txt-3);border:1px solid transparent;
+  transition:color .38s var(--ease), background .38s var(--ease),
+             border-color .38s var(--ease), transform .38s var(--ease);
+}
+.social a svg{width:15px;height:15px}
+.social a:hover{
+  color:var(--accent);background:rgba(169,192,221,.08);
+  border-color:rgba(169,192,221,.16);transform:translateY(-1px);
+}
+.social .line{
+  flex:1;height:1px;background:linear-gradient(90deg, var(--line-soft), transparent);
+}
+.side-foot{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 10px 0;font-size:10.5px;
+  letter-spacing:.06em;color:var(--txt-3);
+}
+.side-foot .live{
+  width:4px;height:4px;border-radius:50%;background:#8fae8a;
+  box-shadow:0 0 0 3px rgba(143,174,138,.12);
+}
+
+/* ===== 主区 ===== */
+main{flex:1 1 auto;min-width:0;padding:56px clamp(22px,5vw,64px) 90px}
+main > .inner{max-width:1060px}
+.head{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:28px;margin-bottom:32px;
+}
+.head-main{flex:1 1 auto;min-width:0}
+/* 右上角：时间 + 搜索 */
+.head-side{
+  flex:0 0 auto;margin-left:auto;
+  display:flex;flex-direction:column;align-items:flex-end;gap:11px;
+}
+.head-side .clock{width:246px}
+.head-side .search{width:246px}
+.eyebrow{
+  display:block;font-size:10px;letter-spacing:.3em;
+  text-transform:uppercase;color:var(--txt-3);margin-bottom:12px;
+}
+.title-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2{
+  font-family:var(--serif);font-size:clamp(27px,3.4vw,34px);
+  font-weight:600;letter-spacing:.06em;line-height:1.25;
+}
+.count{font-size:11px;letter-spacing:.08em;color:var(--txt-3);padding-bottom:5px}
+.desc{
+  margin-top:13px;max-width:56ch;font-size:13.5px;
+  font-weight:300;line-height:1.85;color:var(--txt-2);
+}
+.search{
+  display:flex;align-items:center;gap:9px;height:38px;padding:0 15px;
+  border-radius:999px;background:var(--panel-2);
+  border:1px solid var(--line-soft);
+  transition:border-color .4s var(--ease), background .4s var(--ease), box-shadow .4s var(--ease);
+}
+.search:focus-within{
+  border-color:rgba(169,192,221,.35);
+  background:rgba(169,192,221,.05);
+  box-shadow:0 0 0 4px rgba(169,192,221,.06);
+}
+.search svg{width:14px;height:14px;color:var(--txt-3);flex:0 0 14px}
+.search input{
+  flex:1 1 auto;width:100%;min-width:0;
+  border:0;outline:0;background:transparent;color:var(--txt);
+  font-family:var(--sans);font-size:13px;letter-spacing:.03em;
+}
+.search input::placeholder{color:var(--txt-3)}
+.search.hide{display:none}
+
+/* ===== 入场动画 ===== */
+@keyframes rise{
+  from{opacity:0;transform:translateY(15px) scale(.987)}
+  to{opacity:1;transform:none}
+}
+.anim{opacity:0;animation:rise .62s var(--ease) forwards;animation-delay:calc(var(--i,0) * 58ms)}
+
+/* ===== 卡片通用 ===== */
+.card{
+  position:relative;overflow:hidden;border-radius:15px;
+  display:flex;flex-direction:column;
+  background:var(--panel);border:1px solid var(--line-soft);
+  transition:transform .55s var(--ease), border-color .55s var(--ease), box-shadow .55s var(--ease), background .55s var(--ease);
+}
+.card:hover{
+  transform:translateY(-4px);
+  background:rgba(255,255,255,.058);
+  border-color:rgba(169,192,221,.24);
+  box-shadow:0 22px 46px -26px rgba(0,0,0,.9), 0 0 0 1px rgba(169,192,221,.05);
+}
+.grid{display:grid;gap:16px;align-items:stretch}
+.grid > .card{align-self:stretch}
+.books{grid-template-columns:repeat(3,1fr)}
+.films{grid-template-columns:repeat(3,1fr)}
+
+/* ===== 封面图 ===== */
+.cover,.poster{
+  position:relative;display:flex;flex-direction:column;
+  justify-content:flex-end;isolation:isolate;overflow:hidden;
+}
+.cover-img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;z-index:-2;
+  transition:transform 1.4s var(--ease), filter .6s var(--ease);
+}
+.card:hover .cover-img{transform:scale(1.06);filter:brightness(1.06)}
+.cover::after,.poster::after{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg, rgba(0,0,0,.12) 0%, rgba(0,0,0,.28) 52%, rgba(0,0,0,.66) 100%);
+}
+
+/* ===== 书籍 ===== */
+.cover{min-height:186px;padding:18px 18px 16px}
+.spine{
+  position:absolute;left:0;top:0;bottom:0;width:9px;z-index:1;
+  background:linear-gradient(90deg, rgba(0,0,0,.42), rgba(0,0,0,0));
+}
+.tag{
+  position:absolute;top:13px;left:16px;z-index:1;
+  font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.72);
+  padding:3px 8px;border-radius:999px;
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(6px);
+}
+.btitle{
+  position:relative;z-index:1;
+  font-family:var(--serif);font-size:17px;font-weight:600;
+  letter-spacing:.05em;color:#fff;line-height:1.4;
+  text-shadow:0 2px 14px rgba(0,0,0,.5);
+}
+.bauthor{
+  position:relative;z-index:1;margin-top:5px;
+  font-size:11px;letter-spacing:.05em;color:rgba(255,255,255,.66);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cbody{padding:14px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1}
+.row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.num{
+  font-family:var(--serif);font-size:17px;color:var(--accent);
+  font-variant-numeric:tabular-nums;
+}
+.lbl{font-size:11px;color:var(--txt-3);letter-spacing:.06em}
+.note{
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;
+  overflow:hidden;font-size:12.5px;font-weight:300;
+  line-height:1.75;color:var(--txt-2);
+}
+
+/* ===== 音乐 ===== */
+.tracks{display:flex;flex-direction:column;gap:2px;max-width:860px}
+.track{
+  display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.1fr);
+  align-items:center;gap:16px;padding:13px 16px;
+  border-radius:13px;border:1px solid transparent;
+  transition:background .45s var(--ease), border-color .45s var(--ease), transform .45s var(--ease);
+}
+.track + .track{box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.track:hover{background:var(--panel);border-color:var(--line-soft);transform:translateX(3px)}
+.disc{
+  position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:50%;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.055) 0 1px, transparent 1px 3px),
+    conic-gradient(from 210deg, #2a3242, #14181f, #313a4b, #171b23, #2a3242);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 6px 16px -8px rgba(0,0,0,.9);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.track:hover .disc{animation:spin 5.5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;z-index:0}
+.disc .hole{
+  position:relative;z-index:1;width:11px;height:11px;border-radius:50%;
+  background:#0b0c0f;box-shadow:inset 0 0 0 1px rgba(169,192,221,.4);
+}
+.tinfo{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ttitle{
+  font-family:var(--serif);font-size:14.5px;letter-spacing:.03em;color:#f0f2f6;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tartist{font-size:11.5px;color:var(--txt-3);letter-spacing:.05em}
+.tnote{font-size:12.5px;font-weight:300;line-height:1.7;color:var(--txt-2)}
+.track:hover .tnote{color:#b9c0cb}
+
+/* ===== 电影 ===== */
+.poster{aspect-ratio:3/2;padding:16px}
+.year{
+  position:absolute;top:13px;left:16px;z-index:1;
+  font-size:10px;letter-spacing:.18em;color:rgba(255,255,255,.66);
+  font-variant-numeric:tabular-nums;
+}
+.ptitle{
+  position:relative;z-index:1;
+  font-family:var(--serif);font-size:17px;font-weight:600;
+  line-height:1.45;letter-spacing:.04em;color:#fff;
+  text-shadow:0 2px 16px rgba(0,0,0,.6);
+}
+
+/* ===== 金句 ===== */
+.quotes{columns:2;column-gap:16px}
+.quote{
+  display:inline-block;width:100%;margin:0 0 16px;
+  padding:24px 24px 20px;break-inside:avoid;-webkit-column-break-inside:avoid;
+}
+.qmark{
+  display:block;font-family:var(--serif);font-size:44px;line-height:.6;
+  color:var(--accent);opacity:.34;margin-bottom:12px;
+}
+.quote blockquote{
+  font-family:var(--serif);font-size:16.5px;font-weight:400;
+  line-height:2;letter-spacing:.03em;color:#eef0f4;
+}
+.quote figcaption{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-top:16px;padding-top:13px;border-top:1px solid var(--line-soft);
+}
+.src{font-size:11.5px;color:var(--txt-2);letter-spacing:.05em}
+.qdate{
+  margin-left:auto;font-size:10.5px;color:var(--txt-3);
+  letter-spacing:.1em;font-variant-numeric:tabular-nums;
+}
+
+/* ===== 更多栏目 ===== */
+.soon-list{display:grid;gap:12px}
+.soon{
+  display:flex;align-items:center;gap:16px;padding:18px 20px;
+  border-radius:14px;background:var(--panel-2);
+  border:1px dashed rgba(255,255,255,.1);
+  transition:border-color .45s var(--ease), background .45s var(--ease), transform .45s var(--ease);
+}
+.soon:hover{border-color:rgba(169,192,221,.3);background:var(--panel);transform:translateY(-2px)}
+.soon .ico{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:38px;height:38px;flex:0 0 38px;border-radius:11px;
+  background:rgba(169,192,221,.07);border:1px solid rgba(169,192,221,.12);
+  color:var(--accent);
+}
+.soon .ico svg{width:18px;height:18px}
+.soon .info{display:flex;flex-direction:column;gap:4px;min-width:0}
+.soon .name{font-family:var(--serif);font-size:15px;letter-spacing:.06em;color:#e6e9ee}
+.soon .name em{
+  font-style:normal;margin-left:8px;font-family:var(--sans);
+  font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-3);
+}
+.soon .bd{font-size:12.5px;font-weight:300;color:var(--txt-2);line-height:1.65}
+.badge{
+  margin-left:auto;flex:0 0 auto;font-size:10.5px;letter-spacing:.1em;
+  padding:4px 11px;border-radius:999px;color:var(--txt-2);
+  background:rgba(255,255,255,.045);border:1px solid var(--line-soft);
+}
+.badge.doing{color:#c3d4e8;border-color:rgba(169,192,221,.28);background:rgba(169,192,221,.08)}
+.roadmap-note{
+  margin-top:26px;padding:18px 20px;border-radius:13px;
+  border-left:2px solid rgba(169,192,221,.4);
+  background:linear-gradient(90deg, rgba(169,192,221,.055), transparent);
+  font-size:12.5px;font-weight:300;line-height:1.9;color:var(--txt-2);
+}
+
+.empty{
+  padding:70px 0;display:flex;flex-direction:column;
+  align-items:center;gap:8px;color:var(--txt-3);font-size:13.5px;
+}
+.empty .hint{font-size:11.5px;letter-spacing:.1em;opacity:.7}
+
+.sig{
+  margin-top:58px;padding-top:20px;border-top:1px solid var(--line-soft);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+  font-size:11px;letter-spacing:.08em;color:var(--txt-3);
+}
+
+/* ===== 响应式 ===== */
+@media (max-width:880px){
+  .shell{flex-direction:column}
+  .sidebar{
+    flex:none;width:auto;height:auto;position:sticky;top:0;z-index:30;
+    flex-direction:row;flex-wrap:wrap;align-items:center;
+    gap:9px 10px;padding:10px 14px 9px;
+    border-right:0;border-bottom:1px solid var(--line-soft);
+    background:rgba(11,12,15,.86);
+    backdrop-filter:blur(20px) saturate(120%);
+    -webkit-backdrop-filter:blur(20px) saturate(120%);
+    overflow:visible;
+  }
+  .profile{flex-direction:row;align-items:center;gap:9px;padding:0;flex:0 0 auto}
+  .avatar{width:34px;height:34px;padding:1.5px}
+  .avatar .dot{width:8px;height:8px;border-width:1.5px;right:0;bottom:0}
+  .profile h1{font-size:15px;letter-spacing:.06em;margin:0}
+  .profile .handle,.profile .bio,.ptags{display:none}
+  /* 时间卡挪进正文：手机上压成一行 */
+  .clock{
+    width:100%!important;padding:10px 13px;border-radius:12px;
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  }
+  .clock .row1{gap:0}
+  .hm{font-size:21px;line-height:1.25;padding-bottom:1px;letter-spacing:.02em}
+  .ss{display:inline;font-size:10.5px;opacity:.9}
+  .cdate{display:inline-block;margin:0;font-size:10.5px}
+  .greet{display:none}
+  #nav{
+    flex:1 1 100%;flex-direction:row;gap:3px;margin-top:0;
+    overflow-x:auto;scrollbar-width:none;padding-bottom:1px;
+  }
+  #nav::-webkit-scrollbar{display:none}
+  .nav-item{padding:6px 10px;font-size:12.5px;gap:6px;border-radius:9px;white-space:nowrap}
+  .nav-item .ico,.nav-item .ico svg{width:15px;height:15px;flex:0 0 15px}
+  .nav-item .cnt,.nav-item .soon-dot{display:none}
+  .nav-item.active::before{left:50%;top:auto;bottom:1px;width:12px;height:2px;transform:translateX(-50%)}
+  .social,.side-foot,.now{display:none}
+  main{padding:28px 18px 70px}
+  .head{gap:14px;margin-bottom:24px;flex-direction:column;align-items:stretch}
+  .head-side{
+    width:100%;margin-left:0;align-items:stretch;gap:9px;
+  }
+  .head-side .clock,.head-side .search{width:100%}
+  .desc{font-size:13px;margin-top:10px}
+  .search{width:100%}
+  .search input{width:100%;flex:1;min-width:0}
+  .quotes{columns:1}
+  .books{grid-template-columns:repeat(2,1fr);gap:12px}
+  .films{grid-template-columns:repeat(2,1fr);gap:12px}
+  .cover{min-height:150px;padding:12px}
+  .poster{aspect-ratio:3/4;padding:12px}
+  .btitle,.ptitle{font-size:14.5px}
+  .tag{display:none}
+  .cbody{padding:11px 12px 13px}
+  .note{font-size:11.5px;line-height:1.7}
+  .track{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 4px;row-gap:6px}
+  .disc{width:40px;height:40px;flex:0 0 40px}
+  .tnote{grid-column:2;font-size:11.5px}
+  .quote{padding:20px 18px 16px}
+  .quote blockquote{font-size:15px;line-height:1.95}
+  .soon{padding:15px;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .soon .ico{width:32px;height:32px;flex:0 0 32px}
+  .soon .bd{font-size:12px}
+  .badge{margin-left:0}
+  .sig{margin-top:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .anim{opacity:1}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- ===== 左侧栏 ===== -->
+  <aside class="sidebar">
+    <!-- 个人资料 -->
+    <div class="profile">
+      <div class="avatar">
+        <img src="https://cdn.dbimg.app/miTNzTKb.jpg" alt="阿屿">
+        <span class="dot"></span>
+      </div>
+      <h1>LeafVow</h1>
+      <p class="handle">邮箱: 3572616178@qq.com</p>
+      <p class="bio">爱玩手机的人</p>
+      <div class="ptags">
+        <span class="ptag">读书</span>
+        <span class="ptag">听歌</span>
+        <span class="ptag">看片</span>
+      </div>
+    </div>
+
+    <nav id="nav"></nav>
+
+    <!-- 最近在听（随时可以换） -->
+    <div class="now">
+      <span class="bars"><i></i><i></i><i></i></span>
+      <span class="txt">在听《Time To Love》· October</span>
+    </div>
+
+    <!-- 社交（换成你自己的链接） -->
+    <div class="social">
+      <a href="https://github.com/LeafVow" title="GitHub" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4a9.6 9.6 0 0 0-3 18.7c.5.1.6-.2.6-.5v-1.8c-2.6.6-3.2-1.2-3.2-1.2-.4-1.1-1-1.4-1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.1-.2-4.3-1-4.3-4.6 0-1 .4-1.9 1-2.5-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.2 9.2 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.6 1 1.5 1 2.5 0 3.6-2.2 4.4-4.3 4.6.3.3.6.8.6 1.7v2.5c0 .3.2.6.7.5A9.6 9.6 0 0 0 12 2.4z"/></svg></a>
+      <a href="https://space.bilibili.com/1079808110?spm_id_from=333.337.0.0" title="视频主页" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="6" width="18.4" height="12" rx="3"/><path d="M10.4 9.6v4.8l4.2-2.4z"/></svg></a>
+      <span class="line"></span>
+    </div>
+    <div class="side-foot">
+      <span class="live"></span>
+      <span>v1.0 · 一直在更新更新</span>
+    </div>
+  </aside>
+
+  <!-- ===== 主区 ===== -->
+  <main>
+    <div class="inner">
+      <div class="head">
+        <div class="head-main">
+          <span class="eyebrow" id="eyebrow">Books</span>
+          <div class="title-row">
+            <h2 id="title">书籍</h2>
+            <span class="count" id="count"></span>
+          </div>
+          <p class="desc" id="desc"></p>
+        </div>
+
+        <!-- 右上角：时间窗口 + 搜索 -->
+        <div class="head-side">
+          <div class="clock">
+            <div class="row1">
+              <span class="hm" id="hm">00:00</span>
+              <span class="ss" id="ss">00</span>
+            </div>
+            <span class="cdate" id="cdate">1月1日 星期一</span>
+            <span class="greet" id="greet">你好</span>
+          </div>
+          <label class="search" id="searchWrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5 21 21"></path></svg>
+            <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="搜索…">
+          </label>
+        </div>
+      </div>
+      <div id="view"></div>
+
+      <div class="sig">
+        <span>岛上的东西都是自己攒的，随手记，不定时更新。</span>
+        <span>© 2026 阿屿</span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* =======================================================================
+   ① 图片怎么改：找到每条数据里的 img 字段
+
+   img: ''                        留空 → 用渐变底色（没有图也好看）
+   img: 'https://xxx.com/a.jpg'   网络图片 → 本地打开、发给别人都能显示（推荐）
+   img: 'assets/book1.jpg'        本地图片 → 只在你自己的电脑上打开时显示；
+                                  发布成网页链接后不显示，线上请用网络图片
+
+   图片加载失败会自动隐藏，露出底层渐变，永远不会有裂图。
+   ======================================================================= */
+
+var ICON = {
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H20v15.6H6.2A2.2 2.2 0 0 0 4 20.8z"/><path d="M4 5.2v15.6"/><path d="M8.4 7.6h7.2"/><path d="M8.4 11h4.4"/></svg>',
+  music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="17.2" r="2.9"/><circle cx="17.6" cy="15.2" r="2.9"/><path d="M9.9 17.2V6.4L20.5 4.2v11"/><path d="M9.9 10.2 20.5 8"/></svg>',
+  film:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.2" width="18" height="15.6" rx="2.4"/><path d="M3 9.2h18M3 14.8h18M9 4.2v15.6M15 4.2v15.6"/></svg>',
+  quote:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.4 3.6h11.2v17.2l-5.6-3.6-5.6 3.6z"/><path d="M9.6 8.2h4.8"/></svg>',
+  more:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5.2" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.8" cy="12" r="1.7"/></svg>',
+  video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="6" width="18.8" height="12" rx="3.2"/><path d="M10.2 9.4v5.2l4.6-2.6z"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9.2" y="3" width="5.6" height="10.4" rx="2.8"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8V21"/></svg>',
+  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4.2L20 8.2a2.2 2.2 0 0 0 0-3.1l-1.1-1.1a2.2 2.2 0 0 0-3.1 0L4 15.8z"/><path d="M14.6 6.4 17.6 9.4"/></svg>',
+  compass:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M15.4 8.6 13.6 13.6 8.6 15.4 10.4 10.4z"/></svg>',
+  game:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="7.4" width="18.8" height="9.8" rx="4.6"/><path d="M7.2 11v2.6M5.9 12.3h2.6"/><circle cx="16" cy="11.8" r="1"/><circle cx="17.7" cy="13.5" r="1"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.6h3.4L8.2 6h7.6l1.8 2.6H21v10.2H3z"/><circle cx="12" cy="13.4" r="3.3"/></svg>',
+  code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 8.4 4.6 12l4 3.6"/><path d="M15.4 8.4 19.4 12l-4 3.6"/><path d="M13.4 5.6 10.6 18.4"/></svg>'
+};
+
+var CATS = [
+  { id:'books',  name:'书籍', en:'Books',  icon:'book',  desc:'读过的、在读的，还有一堆想读的。很推荐' },
+  { id:'music',  name:'音乐', en:'Music',  icon:'music', desc:'循环过很多遍的那些歌，和当时的心情。' },
+  { id:'movies', name:'电影', en:'Films',  icon:'film',  desc:'看完之后，画面还在脑子里过很久的电影。' },
+  { id:'quotes', name:'金句', en:'Quotes', icon:'quote', desc:'读到就抄下来的句子，夹在书页和备忘录里。' }
+];
+
+var EXTRA = {
+  id:'more', name:'更多栏目', en:'More', icon:'more',
+  desc:'这个岛还在扩建。接下来想做的方向先列在这里，会一个个出现。'
+};
+
+var DATA = {
+  books: [
+    { title:'百年孤独', author:'加夫列尔·加西亚·马尔克斯', rate:'9.3', tag:'魔幻现实', c:['#3a5133','#141b15'],
+      img:'https://picsum.photos/seed/shiguang-book1/640/420',
+      note:'读到冰块那一段就放不下了。家族七代人的名字绕到最后，反而记住了那个下午。' },
+    { title:'局外人', author:'阿尔贝·加缪', rate:'9.1', tag:'小说', c:['#4a3c28','#17130d'],
+      img:'https://picsum.photos/seed/shiguang-book2/640/420',
+      note:'他说“今天，妈妈死了”，语气平静得让人心慌。夏天、海滩、太阳太刺眼。' },
+    { title:'献给阿尔吉侬的花束', author:'丹尼尔·凯斯', rate:'9.0', tag:'科幻', c:['#363b52','#12131a'],
+      img:'https://picsum.photos/seed/shiguang-book3/640/420',
+      note:'聪明起来又笨回去，中间那段清醒短得让人难受。错别字一点点回来的时候最扎心。' },
+    { title:'我与地坛', author:'史铁生', rate:'9.3', tag:'散文', c:['#4a3733','#171010'],
+      img:'https://picsum.photos/seed/shiguang-book4/640/420',
+      note:'写母亲的那几页读得很慢。一个园子，被他写成了整个人生的容器。' },
+    { title:'月亮与六便士', author:'威廉·萨默塞特·毛姆', rate:'9.0', tag:'小说', c:['#2b3f4d','#10151a'],
+      img:'',
+      note:'满地都是六便士，他却抬头看见了月亮。不讨人喜欢的斯特里克兰德，还是让人羡慕。' },
+    { title:'人类简史', author:'尤瓦尔·赫拉利', rate:'9.1', tag:'历史', c:['#443f2e','#15140f'],
+      img:'https://picsum.photos/seed/shiguang-book6/640/420',
+      note:'把七万年压成一条清楚的线。读完再看新闻，看事情的角度不太一样了。' }
+  ],
+  music: [
+    { title:'海阔天空', artist:'Beyond', note:'中学操场广播里放过，前奏一起还是想起那个夏天。' },
+    { title:'Merry Christmas Mr. Lawrence', artist:'坂本龙一', note:'钢琴一响，就像下雪的声音。适合凌晨一点，灯只开一盏。' },
+    { title:'水星记', artist:'郭顶', note:'“还要多远才能进入你的心”——这句写得太准了，准到有点不敢多听。' },
+    { title:'City of Stars', artist:'Ryan Gosling / Emma Stone', note:'适合深夜走路戴耳机，脚步声会刚好卡在拍子上。' },
+    { title:'安和桥', artist:'宋冬野', note:'前面的鼓点像一列火车开过去，人还站在站台上。' },
+    { title:'Mystery of Love', artist:'Sufjan Stevens', note:'夏天、果园、自行车。听完想去一个从没去过的小镇住几天。' }
+  ],
+  movies: [
+    { title:'海上钢琴师', year:'1998', director:'朱塞佩·托纳多雷', rate:'9.3', c:['#24394a','#0c1116'],
+      img:'https://picsum.photos/seed/shiguang-film1/800/500',
+      note:'他最后没有下船，我竟然觉得那是对的。' },
+    { title:'一一', year:'2000', director:'杨德昌', rate:'9.1', c:['#413430','#141010'],
+      img:'https://picsum.photos/seed/shiguang-film2/800/500',
+      note:'三个小时，把一辈子看完了。洋洋在葬礼上念那段话的时候，屋里很安静。' },
+    { title:'爱在黎明破晓前', year:'1995', director:'理查德·林克莱特', rate:'8.8', c:['#48373e','#150f13'],
+      img:'https://picsum.photos/seed/shiguang-film3/800/500',
+      note:'全片几乎只是在走路和说话，却一点都不闷。' },
+    { title:'燃烧', year:'2018', director:'李沧东', rate:'8.0', c:['#34422a','#10140d'],
+      img:'',
+      note:'看完之后好几天都在想那个塑料棚，和那支舞。' },
+    { title:'肖申克的救赎', year:'1994', director:'弗兰克·德拉邦特', rate:'9.7', c:['#2d3c48','#0e1317'],
+      img:'https://picsum.photos/seed/shiguang-film5/800/500',
+      note:'希望是好东西，也许是世上最好的东西。重看还是会在雨里那场戏松一口气。' },
+    { title:'小森林', year:'2014', director:'森淳一', rate:'8.9', c:['#374634','#10140f'],
+      img:'https://picsum.photos/seed/shiguang-film6/800/500',
+      note:'没什么剧情，就是做饭、种地、吃饭。看完很想认真煮一顿饭。' }
+  ],
+  quotes: [
+    { text:'在隆冬，我终于知道，我身上有一个不可战胜的夏天。', src:'加缪《夏天集》', date:'2026.11.28' },
+    { text:'人生如逆旅，我亦是行人。', src:'苏轼《临江仙·送钱穆父》', date:'2026.11.06' },
+    { text:'我们终此一生，就是要摆脱他人的期待，找到真正的自己。', src:'伍绮诗《无声告白》', date:'2026.10.19' },
+    { text:'生活不可能像你想象得那么好，但也不会像你想象得那么糟。', src:'莫泊桑《一生》', date:'2026.09.30' },
+    { text:'黑夜给了我黑色的眼睛，我却用它寻找光明。', src:'顾城《一代人》', date:'2026.09.12' },
+    { text:'一个人只拥有此生此世是不够的，他还应该拥有诗意的世界。', src:'王小波《万寿寺》', date:'2026.08.24' }
+  ]
+};
+
+var SOON = [
+  { name:'视频', en:'Videos', icon:'video', status:'筹备中', doing:true,
+    bd:'拍过的、剪过的、随手录的片段，攒够十条就单独开一栏。' },
+  { name:'播客', en:'Podcasts', icon:'mic', status:'筹备中', doing:true,
+    bd:'把走路、通勤、睡前听的那些节目记下来，顺手写两句。' },
+  { name:'随笔', en:'Essays', icon:'pen', status:'筹备中', doing:true,
+    bd:'长篇一点的东西。想到什么写什么，不追热点。' },
+  { name:'旅行', en:'Travel', icon:'compass', status:'规划中', doing:false,
+    bd:'去过的地方、拍糊的照片，还有当时走了多少冤枉路。' },
+  { name:'游戏', en:'Games', icon:'game', status:'规划中', doing:false,
+    bd:'通关记录、存档截图，以及那些明明很难还很上头的时刻。' },
+  { name:'摄影', en:'Photos', icon:'camera', status:'规划中', doing:false,
+    bd:'一个只放照片的角落，日期和地点写在图片下面。' },
+  { name:'代码', en:'Code', icon:'code', status:'规划中', doing:false,
+    bd:'折腾过的小工具、踩过的坑，留一份能直接抄的笔记。' }
+];
+
+/* =======================================================================
+   工具
+   ======================================================================= */
+var state = { route:'books', q:'' };
+function $(s){ return document.querySelector(s); }
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, function(m){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+  });
+}
+function allCats(){ return CATS.concat([EXTRA]); }
+function catOf(id){
+  var found = allCats().filter(function(c){ return c.id === id; })[0];
+  return found || CATS[0];
+}
+function hit(item, q){
+  if(!q) return true;
+  var text = '';
+  for(var k in item){ if(typeof item[k] === 'string') text += item[k] + ' '; }
+  return text.toLowerCase().indexOf(q) !== -1;
+}
+function imgTag(src, alt){
+  if(!src) return '';
+  return '<img class="cover-img" src="' + escapeHtml(src) + '" alt="' + escapeHtml(alt) +
+         '" loading="lazy" onerror="this.style.display=\'none\'">';
+}
+function bgStyle(c1, c2){
+  return 'background:linear-gradient(150deg,' + c1 + ',' + c2 + ')';
+}
+
+/* =======================================================================
+   导航
+   ======================================================================= */
+function buildNav(){
+  $('#nav').innerHTML = allCats().map(function(c){
+    var n = DATA[c.id] ? DATA[c.id].length : 0;
+    var tail = n ? '<span class="cnt">' + n + '</span>' : '<span class="soon-dot"></span>';
+    return '<a class="nav-item" href="#/' + c.id + '" data-id="' + c.id + '">' +
+             '<span class="ico">' + ICON[c.icon] + '</span>' +
+             '<span class="txt">' + escapeHtml(c.name) + '</span>' + tail +
+           '</a>';
+  }).join('');
+}
+function syncNav(){
+  var items = document.querySelectorAll('.nav-item');
+  for(var i = 0; i < items.length; i++){
+    items[i].classList.toggle('active', items[i].getAttribute('data-id') === state.route);
+  }
+}
+
+/* =======================================================================
+   各栏目视图
+   ======================================================================= */
+function booksHTML(list){
+  return '<div class="grid books">' + list.map(function(b, i){
+    return '<article class="card anim" style="--i:' + i + '">' +
+      '<div class="cover" style="' + bgStyle(b.c[0], b.c[1]) + '">' +
+        imgTag(b.img, b.title) +
+        '<span class="spine"></span>' +
+        '<span class="tag">' + escapeHtml(b.tag) + '</span>' +
+        '<span class="btitle">' + escapeHtml(b.title) + '</span>' +
+        '<span class="bauthor">' + escapeHtml(b.author) + '</span>' +
+      '</div>' +
+      '<div class="cbody">' +
+        '<div class="row"><span class="num">' + escapeHtml(b.rate) + '</span><span class="lbl">评分</span></div>' +
+        '<span class="note">' + escapeHtml(b.note) + '</span>' +
+      '</div>' +
+    '</article>';
+  }).join('') + '</div>';
+}
+
+function musicHTML(list){
+  return '<div class="tracks">' + list.map(function(t, i){
+    return '<div class="track anim" style="--i:' + i + '">' +
+      '<span class="disc">' + imgTag(t.img, t.title) + '<span class="hole"></span></span>' +
+      '<span class="tinfo">' +
+        '<span class="ttitle">' + escapeHtml(t.title) + '</span>' +
+        '<span class="tartist">' + escapeHtml(t.artist) + '</span>' +
+      '</span>' +
+      '<span class="tnote">' + escapeHtml(t.note) + '</span>' +
+    '</div>';
+  }).join('') + '</div>';
+}
+
+function filmsHTML(list){
+  return '<div class="grid films">' + list.map(function(m, i){
+    return '<article class="card anim" style="--i:' + i + '">' +
+      '<div class="poster" style="' + bgStyle(m.c[0], m.c[1]) + '">' +
+        imgTag(m.img, m.title) +
+        '<span class="year">' + escapeHtml(m.year) + '</span>' +
+        '<span class="ptitle">' + escapeHtml(m.title) + '</span>' +
+      '</div>' +
+      '<div class="cbody">' +
+        '<div class="row"><span class="num">' + escapeHtml(m.rate) + '</span><span class="lbl">' + escapeHtml(m.director) + '</span></div>' +
+        '<span class="note">' + escapeHtml(m.note) + '</span>' +
+      '</div>' +
+    '</article>';
+  }).join('') + '</div>';
+}
+
+function quotesHTML(list){
+  return '<div class="quotes">' + list.map(function(q, i){
+    return '<figure class="card quote anim" style="--i:' + i + '">' +
+      '<span class="qmark">&rdquo;</span>' +
+      '<blockquote><span>' + escapeHtml(q.text) + '</span></blockquote>' +
+      '<figcaption>' +
+        '<span class="src">' + escapeHtml(q.src) + '</span>' +
+        '<span class="qdate">' + escapeHtml(q.date) + '</span>' +
+      '</figcaption>' +
+    '</figure>';
+  }).join('') + '</div>';
+}
+
+function roadmapHTML(){
+  return '<div class="soon-list">' + SOON.map(function(s, i){
+    return '<div class="soon anim" style="--i:' + i + '">' +
+      '<span class="ico">' + ICON[s.icon] + '</span>' +
+      '<span class="info">' +
+        '<span class="name">' + escapeHtml(s.name) + '<em>' + escapeHtml(s.en) + '</em></span>' +
+        '<span class="bd">' + escapeHtml(s.bd) + '</span>' +
+      '</span>' +
+      '<span class="badge' + (s.doing ? ' doing' : '') + '">' + escapeHtml(s.status) + '</span>' +
+    '</div>';
+  }).join('') + '</div>' +
+  '<div class="roadmap-note"><span>这七个方向会陆续开放，每开一个，左边就会多一栏。想先看哪个，也可以直接说。</span></div>';
+}
+
+/* =======================================================================
+   主流程
+   ======================================================================= */
+function renderHead(cat){
+  $('#eyebrow').textContent = cat.en;
+  $('#title').textContent = cat.name;
+  $('#desc').textContent = cat.desc;
+  $('#searchWrap').classList.toggle('hide', !DATA[cat.id]);
+  $('#q').placeholder = '搜索' + cat.name + '…';
+}
+
+function renderBody(){
+  var cat = catOf(state.route);
+  var body = $('#view');
+  var q = state.q.trim().toLowerCase();
+
+  if(cat.id === 'more'){
+    $('#count').textContent = SOON.length + ' 个方向';
+    body.innerHTML = roadmapHTML();
+    return;
+  }
+
+  var all = DATA[cat.id] || [];
+  var list = q ? all.filter(function(item){ return hit(item, q); }) : all;
+  $('#count').textContent = q ? (list.length + ' / ' + all.length + ' 条') : (all.length + ' 条');
+
+  if(!list.length){
+    body.innerHTML = '<div class="empty"><span>没有找到「' + escapeHtml(state.q) + '」相关的内容</span>' +
+                     '<span class="hint">换个词再试试</span></div>';
+    return;
+  }
+
+  if(cat.id === 'books')       body.innerHTML = booksHTML(list);
+  else if(cat.id === 'music')  body.innerHTML = musicHTML(list);
+  else if(cat.id === 'movies') body.innerHTML = filmsHTML(list);
+  else if(cat.id === 'quotes') body.innerHTML = quotesHTML(list);
+}
+
+function render(route){
+  var cat = catOf(route);
+  state.route = cat.id;
+  state.q = '';
+  $('#q').value = '';
+  renderHead(cat);
+  renderBody();
+  syncNav();
+}
+
+/* =======================================================================
+   时间窗口
+   ======================================================================= */
+var WEEK = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function tickClock(){
+  var d = new Date();
+  var h = d.getHours();
+  $('#hm').textContent = pad(h) + ':' + pad(d.getMinutes());
+  $('#ss').textContent = pad(d.getSeconds());
+  $('#cdate').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK[d.getDay()];
+  var g;
+  if(h < 5) g = '夜深了，早点睡';
+  else if(h < 9) g = '早上好，今天也慢慢来';
+  else if(h < 12) g = '上午好，随手记点什么';
+  else if(h < 14) g = '中午好，吃了吗';
+  else if(h < 18) g = '下午好，晒晒太阳';
+  else if(h < 23) g = '晚上好，今天看了什么';
+  else g = '夜深了，耳机小一点';
+  $('#greet').textContent = g;
+}
+tickClock();
+setInterval(tickClock, 1000);
+
+/* =======================================================================
+   路由 #/books #/music #/movies #/quotes #/more
+   ======================================================================= */
+function routeFromHash(){
+  var id = location.hash.replace(/^#\/?/, '');
+  var cat = catOf(id);
+  if(id !== cat.id){
+    try{ history.replaceState(null, '', '#/' + cat.id); }catch(e){ location.hash = '#/' + cat.id; }
+  }
+  render(cat.id);
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', routeFromHash);
+
+$('#q').addEventListener('input', function(e){
+  state.q = e.target.value;
+  renderBody();
+});
+$('#q').addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    e.target.value = ''; state.q = ''; renderBody(); e.target.blur();
+  }
+});
+
+buildNav();
+if(!location.hash){ try{ history.replaceState(null, '', '#/books'); }catch(e){} }
+routeFromHash();
+</script>
+</body>
+</html>
