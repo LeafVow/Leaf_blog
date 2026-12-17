@@ -308,6 +308,27 @@ h2{
   border-color:rgba(169,192,221,.24);
   box-shadow:0 22px 46px -26px rgba(0,0,0,.9), 0 0 0 1px rgba(169,192,221,.05);
 }
+/* ===== 可点击卡片（填了 link 的才带这两个类名） ===== */
+.card.linkable{cursor:pointer}
+.card.linkable:focus-visible{
+  outline:2px solid rgba(169,192,221,.55);outline-offset:3px;
+}
+.card.linkable .go{
+  position:absolute;top:12px;right:12px;z-index:2;
+  width:26px;height:26px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;line-height:1;color:#fff;
+  background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;transform:translateY(-4px);
+  transition:opacity .45s var(--ease), transform .45s var(--ease), background .45s var(--ease);
+}
+.card.linkable:hover .go{
+  opacity:1;transform:none;background:rgba(169,192,221,.34);
+}
+@media (hover:none){
+  .card.linkable .go{opacity:.9;transform:none}
+}
 .grid{display:grid;gap:16px;align-items:stretch}
 .grid > .card{align-self:stretch}
 .books{grid-template-columns:repeat(3,1fr)}
@@ -709,25 +730,38 @@ var DATA = {
     { title:'安和桥', artist:'宋冬野', note:'前面的鼓点像一列火车开过去，人还站在站台上。' },
     { title:'Mystery of Love', artist:'Sufjan Stevens', note:'夏天、果园、自行车。听完想去一个从没去过的小镇住几天。' }
   ],
+  /* =========================================================================
+     电影 —— ★ 要跳转的链接填在每条末尾的 link:'' 里
+     link:'https://xxx.com/xxx' → 点整张卡片，在新标签页打开这个网址
+     link:''                    → 这条先不跳转（留空不会报错，卡片照常显示）
+     以后加新电影：照抄一条，把 title / img / note / link 改掉就行，
+     不管加多少条，只要填了 link 就都能点。
+     ========================================================================= */
   movies: [
+    { title:'肖申克的救赎', year:'1994', director:'弗兰克·德拉邦特', rate:'9.7', c:['#2d3c48','#0e1317'],
+      img:'https://www.picmo.cn/uploads/20261217/fe81e6700170e4135b438e57820f9506_23b47a913314.jpg',
+      note:'希望是好东西，也许是世上最好的东西。重看还是会在雨里那场戏松一口气。',
+      link:'/movie.html' },
     { title:'海上钢琴师', year:'1998', director:'朱塞佩·托纳多雷', rate:'9.3', c:['#24394a','#0c1116'],
       img:'https://picsum.photos/seed/shiguang-film1/800/500',
-      note:'他最后没有下船，我竟然觉得那是对的。' },
+      note:'他最后没有下船，我竟然觉得那是对的。',
+      link:'' },
     { title:'一一', year:'2000', director:'杨德昌', rate:'9.1', c:['#413430','#141010'],
       img:'https://picsum.photos/seed/shiguang-film2/800/500',
-      note:'三个小时，把一辈子看完了。洋洋在葬礼上念那段话的时候，屋里很安静。' },
+      note:'三个小时，把一辈子看完了。洋洋在葬礼上念那段话的时候，屋里很安静。',
+      link:'' },
     { title:'爱在黎明破晓前', year:'1995', director:'理查德·林克莱特', rate:'8.8', c:['#48373e','#150f13'],
       img:'https://picsum.photos/seed/shiguang-film3/800/500',
-      note:'全片几乎只是在走路和说话，却一点都不闷。' },
+      note:'全片几乎只是在走路和说话，却一点都不闷。',
+      link:'' },
     { title:'燃烧', year:'2018', director:'李沧东', rate:'8.0', c:['#34422a','#10140d'],
       img:'',
-      note:'看完之后好几天都在想那个塑料棚，和那支舞。' },
-    { title:'肖申克的救赎', year:'1994', director:'弗兰克·德拉邦特', rate:'9.7', c:['#2d3c48','#0e1317'],
-      img:'https://picsum.photos/seed/shiguang-film5/800/500',
-      note:'希望是好东西，也许是世上最好的东西。重看还是会在雨里那场戏松一口气。' },
+      note:'看完之后好几天都在想那个塑料棚，和那支舞。',
+      link:'' },
     { title:'小森林', year:'2014', director:'森淳一', rate:'8.9', c:['#374634','#10140f'],
       img:'https://picsum.photos/seed/shiguang-film6/800/500',
-      note:'没什么剧情，就是做饭、种地、吃饭。看完很想认真煮一顿饭。' }
+      note:'没什么剧情，就是做饭、种地、吃饭。看完很想认真煮一顿饭。',
+      link:'' }
   ],
   quotes: [
     { text:'那时大家说话都喜欢用终于,就像终于放假了,终于毕业了,终于离开这里了,终于过年了,仿佛任何的告别都像是一种解脱。直到最后我们才发现,那些自以为是的如释重负,才是让人想念的东西,没有什么会等你,就像所有的曲终人散和分道扬镳，到最后可惜的不是离散，而是没有好好地告别', src:'不知', date:'2026.11.28' },
@@ -775,7 +809,10 @@ function catOf(id){
 function hit(item, q){
   if(!q) return true;
   var text = '';
-  for(var k in item){ if(typeof item[k] === 'string') text += item[k] + ' '; }
+  for(var k in item){
+    if(k === 'link') continue;              /* 网址不参与搜索匹配 */
+    if(typeof item[k] === 'string') text += item[k] + ' ';
+  }
   return text.toLowerCase().indexOf(q) !== -1;
 }
 function imgTag(src, alt){
@@ -841,9 +878,17 @@ function musicHTML(list){
   }).join('') + '</div>';
 }
 
+function fixLink(url){
+  var u = String(url || '').trim();
+  if(!u) return '';
+  if(/^(https?:|mailto:|#|\/)/i.test(u)) return u;
+  if(/^[\w-]+(\.[\w-]+)+/.test(u) && u.indexOf('://') === -1) return 'https://' + u;
+  return u;
+}
+
 function filmsHTML(list){
   return '<div class="grid films">' + list.map(function(m, i){
-    return '<article class="card anim" style="--i:' + i + '">' +
+    var inner =
       '<div class="poster" style="' + bgStyle(m.c[0], m.c[1]) + '">' +
         imgTag(m.img, m.title) +
         '<span class="year">' + escapeHtml(m.year) + '</span>' +
@@ -852,8 +897,18 @@ function filmsHTML(list){
       '<div class="cbody">' +
         '<div class="row"><span class="num">' + escapeHtml(m.rate) + '</span><span class="lbl">' + escapeHtml(m.director) + '</span></div>' +
         '<span class="note">' + escapeHtml(m.note) + '</span>' +
-      '</div>' +
-    '</article>';
+      '</div>';
+    var href = fixLink(m.link);
+
+    /* 填了 link 的整张卡片都是链接；没填的只当普通卡片显示，不会误点 */
+    if(href){
+      return '<a class="card anim linkable" style="--i:' + i + '" href="' + escapeHtml(href) +
+               '" target="_blank" rel="noopener noreferrer" title="' + escapeHtml(m.title) + '">' +
+               inner +
+               '<span class="go" aria-hidden="true">↗</span>' +
+             '</a>';
+    }
+    return '<article class="card anim" style="--i:' + i + '">' + inner + '</article>';
   }).join('') + '</div>';
 }
 
@@ -958,17 +1013,56 @@ setInterval(tickClock, 1000);
 
 /* =======================================================================
    路由 #/books #/music #/movies #/quotes #/more
+
+   ★ 站点内切栏目不写进浏览器历史：
+     地址栏的 #/xxx 只做「就地替换」(replaceState / location.replace)，
+     不新增历史记录。所以点一次左栏之后再按返回键，
+     会直接回到进入本站之前的那一页，而不是一格一格往回退栏目。
    ======================================================================= */
+function setHashSilently(hash){
+  try{
+    if(location.hash === hash) return;
+    if(window.history && history.replaceState){
+      history.replaceState(null, '', hash);
+    }else{
+      location.replace(hash);
+    }
+  }catch(e){
+    try{ location.replace(hash); }catch(e2){}
+  }
+}
+
 function routeFromHash(){
   var id = location.hash.replace(/^#\/?/, '');
   var cat = catOf(id);
-  if(id !== cat.id){
-    try{ history.replaceState(null, '', '#/' + cat.id); }catch(e){ location.hash = '#/' + cat.id; }
-  }
+  if(id !== cat.id) setHashSilently('#/' + cat.id);
   render(cat.id);
   window.scrollTo(0, 0);
 }
+
+/* 站内切换：原地换视图 + 静默改地址（不产生可返回的历史记录） */
+function go(route){
+  var cat = catOf(route);
+  render(cat.id);
+  setHashSilently('#/' + cat.id);
+  window.scrollTo(0, 0);
+}
+
+/* 手动改地址栏、或从别处带 #/music 这类深链接进来时仍然生效 */
 window.addEventListener('hashchange', routeFromHash);
+
+/* 左栏点击：拦截默认跳转，交给 go() 原地处理 */
+$('#nav').addEventListener('click', function(e){
+  if(e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  var el = e.target;
+  while(el && el !== this){
+    if(el.classList && el.classList.contains('nav-item')) break;
+    el = el.parentNode;
+  }
+  if(!el || el === this) return;
+  e.preventDefault();
+  go(el.getAttribute('data-id'));
+});
 
 $('#q').addEventListener('input', function(e){
   state.q = e.target.value;
@@ -981,8 +1075,10 @@ $('#q').addEventListener('keydown', function(e){
 });
 
 buildNav();
-if(!location.hash){ try{ history.replaceState(null, '', '#/books'); }catch(e){} }
+/* 首次进站也不留额外历史记录：地址栏补上 #/books 但不新增一条 */
+if(!location.hash) setHashSilently('#/books');
 routeFromHash();
 </script>
 </body>
 </html>
+<!-- （注：内容由AI生成） -->
